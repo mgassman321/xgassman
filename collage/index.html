@@ -15,11 +15,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>xgassman · collage.exe</title>
-<meta name="description" content="Games, tools and toys I've built for the browser. Vibing something something.">
+<meta name="description" content="Games, tools and toys I've built for the browser. Just some stuff.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="xgassman">
 <meta property="og:title" content="xgassman">
-<meta property="og:description" content="Games, tools and toys I've built for the browser. Vibing something something.">
+<meta property="og:description" content="Games, tools and toys I've built for the browser. Just some stuff.">
 <meta property="og:url" content="https://xgassman.com/collage/">
 <meta property="og:image" content="https://xgassman.com/og/gallery.png">
 <meta property="og:image:width" content="1200">
@@ -110,6 +110,14 @@ a { color: inherit; }
 .rail .smile { margin: 22px 0 4px; width: 40px; height: 40px; }
 .rail .icons { display: grid; gap: 18px; margin-top: 64px; }
 .rail .icons svg { width: 26px; height: 26px; }
+.rail .icons { position: relative; justify-items: start; }
+.rail .icons a, .rail .icons button { display: block; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+.rail .icons a:hover, .rail .icons button:hover, .rail .icons a:focus-visible, .rail .icons button:focus-visible { color: var(--pink); }
+.rail .icons button.on { color: var(--pink); }
+.rail .icons button.on svg path { fill: var(--pink); }
+.favtip { position: absolute; left: 40px; bottom: -6px; width: 230px; z-index: 30; }
+.favtip p { margin: 0; padding: 10px 12px 12px; font: 12px/1.4 var(--ui); }
+.favtip kbd { font: 700 12px var(--ui); background: #fff; border: 1px solid #808080; padding: 0 4px; }
 
 .online {
   left: 200px; top: 0; width: 400px; height: 236px;
@@ -117,6 +125,13 @@ a { color: inherit; }
   box-shadow: 8px 10px 0 rgba(0,0,0,.2);
 }
 .online .tag { position: absolute; left: 12px; top: 8px; color: var(--lime); font-size: 22px; }
+.online .tag-lcd {
+  position: absolute; left: 12px; top: 10px; z-index: 2;
+  background: #000; color: #39ff5a; font: 30px var(--mono); letter-spacing: 4px; padding: 2px 10px 0;
+  border: 3px solid; border-color: #9a9a9a #f0f0f0 #f0f0f0 #9a9a9a;
+  text-shadow: 0 0 6px rgba(57,255,90,.7);
+}
+.online .tag-lcd[hidden] { display: none; }
 .online img { position: absolute; left: 0; bottom: 0; width: 100%; mix-blend-mode: screen; }
 .online .holo {
   position: absolute; right: 26px; top: 18px; width: 74px; height: 74px; border-radius: 50%;
@@ -439,18 +454,21 @@ footer .mid a { text-underline-offset: 2px; }
       </ul>
       <svg class="smile" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="14" cy="16" r="1.6" fill="currentColor"/><circle cx="26" cy="16" r="1.6" fill="currentColor"/><path d="M12 24c4 5 12 5 16 0"/></svg>
       <div class="ver">v2.0</div>
-      <div class="icons" aria-hidden="true">
-        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 13 3l10 9M6 10v13h14V10"/></svg>
-        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 7 7"/></svg>
-        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="20" height="14"/><path d="m3 6 10 8 10-8"/></svg>
-        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 22S3 15.5 3 9a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6.5-10 13-10 13z"/></svg>
+      <div class="icons">
+        <a href="/" title="Classic home page" aria-label="Classic home page"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12 13 3l10 9M6 10v13h14V10"/></svg></a>
+        <span class="mail" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="20" height="14"/><path d="m3 6 10 8 10-8"/></svg></span>
+        <button type="button" id="fav" title="Bookmark this site" aria-label="Bookmark this site"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 22S3 15.5 3 9a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6.5-10 13-10 13z"/></svg></button>
+        <div class="win favtip" id="favtip" role="status" hidden>
+          <div class="bar"><span class="t">Add to Favorites</span><span class="ctl"><i id="favtip-x" role="button" aria-label="Close">×</i></span></div>
+          <p id="favtip-msg"></p>
+        </div>
       </div>
     </nav>
 
-    <div class="piece online" aria-hidden="true">
-      <span class="tag">&gt;online</span>
+    <div class="piece online">
+      <span class="lcd tag-lcd" id="visits-top" hidden aria-label="Visitor count"><span class="visits-n">000,000</span></span>
       <div class="holo"></div>
-      <img src="img/spectrum-duo.png" alt="">
+      <img src="img/spectrum-duo.png" alt="" aria-hidden="true">
     </div>
 
     <div class="piece cake" role="img" aria-label="Pancake from Cake Land, dithered black and white">
@@ -479,7 +497,7 @@ footer .mid a { text-underline-offset: 2px; }
     <div class="piece label" aria-hidden="true">C O L L A G E<small>v2.0.exe</small></div>
 
     <div class="piece sticky">
-      <p><span class="slash">//</span> Vibing something something.</p>
+      <p><span class="slash">//</span> Just some stuff.</p>
       <p><span class="slash">//</span> Everything is a work in progress…</p>
     </div>
 
@@ -597,7 +615,7 @@ footer .mid a { text-underline-offset: 2px; }
 
   <div class="counter" id="visits" hidden>
     <span>You are visitor number:</span>
-    <span class="lcd" aria-live="polite"><span id="visits-n">000,000</span></span>
+    <span class="lcd" aria-live="polite"><span class="visits-n">000,000</span></span>
   </div>
 </div>
 
@@ -614,7 +632,7 @@ footer .mid a { text-underline-offset: 2px; }
   const COUNTER_URL = 'https://xgassman-counter.michael-gassman.workers.dev';
   (async () => {
     if (!COUNTER_URL) return;
-    const box = document.getElementById('visits'), out = document.getElementById('visits-n');
+    const box = document.getElementById('visits'), top = document.getElementById('visits-top');
     let last = null; try { last = localStorage.getItem('xg-visit-day'); } catch (e) {}
     const today = new Date().toISOString().slice(0, 10);
     const path = last === today ? '/get' : '/hit';   // count each visitor once a day
@@ -623,8 +641,9 @@ footer .mid a { text-underline-offset: 2px; }
       const { count } = await r.json();
       if (typeof count !== 'number') return;
       if (path === '/hit') { try { localStorage.setItem('xg-visit-day', today); } catch (e) {} }
-      out.textContent = String(count).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      box.hidden = false;
+      const shown = String(count).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      document.querySelectorAll('.visits-n').forEach(el => el.textContent = shown);
+      box.hidden = false; top.hidden = false;
     } catch (e) { /* counter offline: just stay hidden */ }
   })();
 </script>
@@ -695,6 +714,25 @@ footer .mid a { text-underline-offset: 2px; }
     });
     window.addEventListener('resize', fit);
     startPicture();
+  })();
+</script>
+<script>
+  // Heart icon: browsers don't let pages add bookmarks themselves,
+  // so show the right shortcut for this device.
+  (() => {
+    const btn = document.getElementById('fav'), tip = document.getElementById('favtip'), msg = document.getElementById('favtip-msg');
+    if (!btn) return;
+    const ua = navigator.userAgent, mac = /Mac|iPhone|iPad/.test(navigator.platform || ua);
+    const touch = matchMedia('(pointer: coarse)').matches;
+    btn.addEventListener('click', () => {
+      btn.classList.add('on');
+      if (touch && /iPhone|iPad/.test(ua)) msg.innerHTML = 'Tap the <b>Share</b> button, then <b>Add Bookmark</b> or <b>Add to Home Screen</b>.';
+      else if (touch) msg.innerHTML = 'Open your browser menu <b>⋮</b> and tap the <b>☆ star</b> to bookmark.';
+      else msg.innerHTML = 'Press <kbd>' + (mac ? '⌘' : 'Ctrl') + '</kbd> + <kbd>D</kbd> to bookmark xgassman.com.';
+      tip.hidden = false;
+    });
+    document.getElementById('favtip-x').addEventListener('click', () => { tip.hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') tip.hidden = true; });
   })();
 </script>
 <script src="chat.js" defer></script>
