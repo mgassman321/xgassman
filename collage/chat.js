@@ -111,6 +111,18 @@
     'dial_up_dan':   ['anyone else hear the modem noise in their sleep', 'the hot dog game broke my high score again', 'brb mom needs the phone line', 'just got 41 kph in wasteland. personal best'],
     'geocities_gal': ['my homepage has 3 under construction gifs and i’m proud of it', 'disco dice is the only dice', 'has anyone found the talking well in cake land', 'langton’s ant is my zen garden'],
     'n00b_42':       ['how do i double jump', 'wait the snails can skateboard??', 'what’s a floppy disk', 'lol'],
+    'Shopgirl':       ['does anyone else just like reading the chat and not talking', 'the idea board is basically my bookstore to-do list', 'cake land feels like a little cozy shop', 'hello NY152 :)'],
+    'NY152':          ['hi Shopgirl', 'you’ve got… a new high score on hot dog dropper', 'is there a coffee shop in cake land? asking for me', 'the fountain in cake land is very new york'],
+    'Acid Burn':      ['wasteland on hard mode or don’t bother', 'my drift game is unmatched', 'spectrum studio on neon city is the only correct preset', 'Zero Cool, still slow i see'],
+    'Zero Cool':      ['i just beat Acid Burn’s wasteland distance', 'langton’s ant highway at step 10,000. called it', 'who keeps resetting the dice in vegas mode', 'mess with the best, lose to the rest. (in downhill)'],
+    'Lord Nikon':     ['i memorized every hat price in cake land', 'remember: the yeti shows up after 1500 m', 'the 3rd cat in superpets has the best jump', 'photographic memory, terrible at dice'],
+    'Crash Override': ['crashed into a cactus. on purpose. for science', 'the TNT crates in wasteland are a gift', 'who wants to race downhill', 'Acid Burn is just lucky'],
+    'Cereal Killer':  ['eating cereal and playing hot dog dropper. balanced breakfast', 'the pope game is a spiritual experience', 'snails on skateboards is peak cinema', 'whoa. the floppy disk talks'],
+    'Phantom Phreak': ['the spectrum visualizer reacts to my modem screech', 'i put the mic next to my dial tone. art', 'anyone else hear the hold music in their head', 'phreaking out over these dice rolls'],
+    'The Plague':     ['i’m watching all of you', 'i have root on the idea board. jk. or am i', 'your high scores are adorable', 'there is no escaping Mr. Thunderman'],
+    'Ruthless':       ['no mercy in disco dice', 'i skip the tutorial. always', 'wasteland zombies didn’t stand a chance', 'top score or nothing'],
+    'DarkXWolf17':    ['awoooo', 'langton’s ant at 3am hits different', 'just found a jackalope in wasteland', 'brb parents said get off the internet'],
+    'Neo':            ['what if the ant is the one simulating us', 'i don’t dodge cacti. i don’t have to', 'red dice or blue dice', 'there is no high score'],
   };
 
   // ---------------------------------------------------------------- state
