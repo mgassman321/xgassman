@@ -222,17 +222,16 @@ a { color: inherit; }
 
 .halftone {
   left: 40px; top: 690px; width: 150px; height: 120px; z-index: 2;
-  background: #fff url(img/superpets-halftone.png) 0 0 / 300px auto;
+  background: #fff url(img/furby.jpg) center / cover no-repeat;
   border: 3px solid var(--ink); transform: rotate(4deg);
 }
 
 .smiley {
-  left: 640px; top: 540px; width: 120px; height: 120px; z-index: 7; border-radius: 50%;
-  background: conic-gradient(from 90deg, #fbd3ff, #c2fbff, #e9ffc2, #ffe0b8, #fbd3ff);
-  box-shadow: inset -6px -8px 14px rgba(0,0,0,.25), 4px 6px 0 rgba(0,0,0,.2);
-  display: grid; place-items: center;
+  left: 640px; top: 540px; width: 130px; height: 130px; z-index: 7;
+  transform: rotate(-12deg); filter: drop-shadow(4px 6px 0 rgba(0,0,0,.25));
 }
-.smiley svg { width: 70%; height: 70%; }
+.smiley img { display: block; width: 100%; height: 100%; transition: transform .2s; }
+.smiley:hover img, .smiley:focus-visible img { transform: rotate(20deg) scale(1.06); }
 
 /* ---------- Files (projects) ---------- */
 .path {
@@ -513,14 +512,12 @@ footer .mid a { text-underline-offset: 2px; }
 
     <div class="piece halftone" aria-hidden="true"></div>
 
-    <div class="piece smiley" aria-hidden="true">
-      <svg viewBox="0 0 40 40" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"><circle cx="13" cy="15" r="1.8" fill="#111"/><circle cx="27" cy="15" r="1.8" fill="#111"/><path d="M10 23c5 7 15 7 20 0"/></svg>
-    </div>
+    <a class="piece smiley" href="https://caps.tjaydesign.com/?ref=retrododo.com" target="_blank" rel="noopener" title="Pogs!" aria-label="Pog collection site (opens in a new tab)"><img src="img/pog.png" alt=""></a>
   </header>
 
   <!-- ================= PROJECTS ================= -->
   <section id="files" aria-labelledby="files-h">
-    <div class="path"><b id="files-h">C:\XGASSMAN\</b><span>9 object(s) · double-click to play</span></div>
+    <div class="path"><b id="files-h">C:\XGASSMAN\</b><span>9 object(s) · single-click to play</span></div>
     <ul class="files">
       <li><a class="file win superpets" href="/superpets" target="_blank" rel="noopener">
         <div class="bar"><span class="t">superpets.exe</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
