@@ -337,6 +337,27 @@ footer .mid a { text-underline-offset: 2px; }
 }
 .wip big { display: block; font-size: 30px; letter-spacing: 1px; border-block: 3px solid var(--ink); margin: 3px 0; padding: 2px 0 0; }
 
+
+/* switch back to the classic version */
+.switch {
+  position: fixed; right: 18px; bottom: 18px; z-index: 50;
+  width: 52px; height: 52px; display: grid; place-items: center; text-decoration: none;
+  background: #191a18; border-radius: 12px;
+  box-shadow: 0 0 0 2px #191a18, 0 0 0 4px var(--white), 5px 6px 0 4px rgba(0,0,0,.35);
+  transition: transform .18s ease;
+}
+.switch b { font: 700 30px/1 Arial, Helvetica, sans-serif; color: #eeeeea; letter-spacing: -1px; translate: 0 -2px; }
+.switch b span { color: #6f8259; }
+.switch:hover, .switch:focus-visible { transform: translateY(-3px) scale(1.06); }
+.switch::after {
+  content: attr(data-tip); position: absolute; right: calc(100% + 12px); top: 50%;
+  translate: 0 -50%; white-space: nowrap; pointer-events: none;
+  font: 12px var(--ui); color: #fff; background: var(--win-blue); padding: 5px 8px;
+  border: 2px solid; border-color: #fff #404040 #404040 #fff; opacity: 0; transition: opacity .15s;
+}
+.switch:hover::after, .switch:focus-visible::after { opacity: 1; }
+@media (max-width: 640px) { .switch { width: 44px; height: 44px; right: 12px; bottom: 12px; } .switch b { font-size: 25px; } }
+
 /* ---------- Narrow screens: unstack the collage ---------- */
 @media (max-width: 1100px) {
   .hero { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -537,6 +558,7 @@ footer .mid a { text-underline-offset: 2px; }
   <div class="barcode" aria-hidden="true"></div>
 </footer>
 
+<a class="switch" id="xg-switch" href="/" data-tip="classic view" aria-label="Switch to the classic version of this page"><b aria-hidden="true">x<span>.</span></b></a>
 <script src="chat.js" defer></script>
 <script>
   document.querySelectorAll('[data-shake]').forEach(b => b.addEventListener('click', () => {

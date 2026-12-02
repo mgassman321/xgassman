@@ -179,6 +179,25 @@
     @media (max-width: 380px) {
       .grid { grid-template-columns: 1fr; }
     }
+
+    /* ---------- Switch to the collage version ---------- */
+    .switch {
+      position: fixed; right: 18px; bottom: 18px; z-index: 50;
+      width: 52px; height: 52px; display: block;
+      transform: rotate(-6deg); transition: transform .18s ease;
+      filter: drop-shadow(3px 4px 0 rgba(0,0,0,.45));
+    }
+    .switch svg { width: 100%; height: 100%; display: block; }
+    .switch:hover, .switch:focus-visible { transform: rotate(8deg) translateY(-3px) scale(1.06); }
+    .switch::after {
+      content: attr(data-tip); position: absolute; right: calc(100% + 10px); top: 50%;
+      translate: 0 -50%; white-space: nowrap; pointer-events: none;
+      font: 12px/1 "Courier New", monospace; color: var(--ink); background: #2a2c27;
+      padding: 6px 8px; border: 1px solid var(--rule); opacity: 0; transition: opacity .15s;
+    }
+    .switch:hover::after, .switch:focus-visible::after { opacity: 1; }
+    @media (max-width: 560px) { .switch { width: 44px; height: 44px; right: 12px; bottom: 12px; } }
+
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
     }
@@ -261,6 +280,16 @@
     </footer>
   </div>
 
+  <a class="switch" id="xg-switch" href="/collage/" data-tip="load collage.exe" aria-label="Switch to the collage version of this page">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="4" y="4" width="56" height="56" rx="4" fill="#2b3bd9" stroke="#0d0d0f" stroke-width="3"/>
+      <rect x="16" y="4" width="32" height="18" fill="#c7cbd6" stroke="#0d0d0f" stroke-width="3"/>
+      <rect x="36" y="7" width="7" height="12" fill="#0d0d0f"/>
+      <rect x="11" y="30" width="42" height="26" rx="2" fill="#f7f6f2" stroke="#0d0d0f" stroke-width="3"/>
+      <path d="M15 37h34M15 50h34" stroke="#ff3fbf" stroke-width="2"/>
+      <text x="32" y="47.5" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="11" fill="#0d0d0f">v2.0</text>
+    </svg>
+  </a>
   <script>
     // Quick launch: number keys 1–9 open the matching project, in grid order.
     document.addEventListener("keydown", e => {
