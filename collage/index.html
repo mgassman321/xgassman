@@ -279,6 +279,32 @@ a { color: inherit; }
 .chat .log p { margin: 0 0 4px; }
 .chat .log b { color: var(--win-blue); font-weight: 400; }
 .chat .log .me b { color: #b0127f; }
+.chat { position: relative; }
+.chat > .bar { padding-left: 44px; }
+.chat .log { height: 230px; scroll-behavior: smooth; }
+.chat .log .sys { color: #6b6b6b; font-style: italic; }
+.chat .log .bot b { color: #1a7a1a; }
+.chat .log .you b { color: #b0127f; }
+.chat .log .reg b { color: #0a1f8f; }
+.chat .log a { color: #b0127f; }
+.chat .say { display: flex; gap: 6px; margin: 0 6px 4px; }
+.chat .say input {
+  flex: 1; min-width: 0; padding: 4px 6px; font: 18px var(--mono); background: #fff; color: #000;
+  border: 2px solid; border-color: #404040 #fff #fff #404040; outline: none;
+}
+.chat .say input:focus { background: #fffbe0; }
+.chat .typing { height: 18px; margin: 0 8px 4px; font: 11px var(--ui); color: #444; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.floppy {
+  position: absolute; left: -26px; top: -44px; width: 64px; height: 64px; z-index: 3;
+  transform: rotate(-8deg); filter: drop-shadow(3px 4px 0 rgba(0,0,0,.25));
+  transition: transform .2s;
+}
+.floppy.talk { animation: bob .45s ease-in-out infinite alternate; }
+.floppy.blink .eyes { transform: scaleY(.15); transform-origin: 32px 41px; }
+@keyframes bob { to { transform: rotate(4deg) translateY(-6px); } }
+.konami { animation: konami 1.2s steps(6); }
+@keyframes konami { 0%,100% { filter: none; } 20% { filter: hue-rotate(90deg) invert(1); } 40% { filter: hue-rotate(200deg) saturate(3); } 60% { filter: invert(1); } 80% { filter: hue-rotate(300deg); } }
 .paint { transform: rotate(-1.5deg); }
 .paint .canvas {
   display: flex; gap: 6px; margin: 4px 6px 6px;
@@ -470,17 +496,30 @@ footer .mid a { text-underline-offset: 2px; }
     </ul>
 
     <div class="extras">
-      <div class="win chat">
-        <div class="bar"><span class="t">chat_room.exe</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="win chat" id="chat">
+        <svg class="floppy" id="floppy" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="4" y="6" width="56" height="54" rx="4" fill="#2b3bd9" stroke="#0d0d0f" stroke-width="3"/>
+          <rect x="16" y="6" width="32" height="18" fill="#c7cbd6" stroke="#0d0d0f" stroke-width="3"/>
+          <rect x="36" y="9" width="7" height="12" fill="#0d0d0f"/>
+          <rect x="12" y="32" width="40" height="24" rx="2" fill="#f7f6f2" stroke="#0d0d0f" stroke-width="3"/>
+          <g class="eyes"><circle cx="24" cy="41" r="3.2" fill="#0d0d0f"/><circle cx="40" cy="41" r="3.2" fill="#0d0d0f"/></g>
+          <path d="M25 48c4 4 10 4 14 0" fill="none" stroke="#0d0d0f" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="19" cy="47" r="2.4" fill="#ff7ad9"/><circle cx="45" cy="47" r="2.4" fill="#ff7ad9"/>
+        </svg>
+        <div class="bar"><span class="t">chat_room.exe — #xgassman</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
         <div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
-        <div class="log">
+        <div class="log" id="chat-log" role="log" aria-live="polite" aria-label="Chat room">
           <p><b>&lt;visitor&gt;</b> is this site finished</p>
           <p class="me"><b>&lt;xgassman&gt;</b> it’s a work in progress</p>
           <p><b>&lt;visitor&gt;</b> lol</p>
           <p class="me"><b>&lt;xgassman&gt;</b> aren’t we all</p>
-          <p><b>&lt;visitor&gt;</b> ok which one do i play first</p>
-          <p class="me"><b>&lt;xgassman&gt;</b> the hot dogs. always the hot dogs</p>
         </div>
+        <form class="say" id="chat-form" autocomplete="off">
+          <label class="sr" for="chat-in">Say something to Floppy</label>
+          <input id="chat-in" maxlength="200" placeholder="say hi to Floppy… (try /help)">
+          <button class="btn" type="submit">Send</button>
+        </form>
+        <div class="typing" id="chat-typing" aria-hidden="true"></div>
       </div>
       <div class="win paint">
         <div class="bar"><span class="t">untitled_ant - Paint</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
@@ -498,6 +537,7 @@ footer .mid a { text-underline-offset: 2px; }
   <div class="barcode" aria-hidden="true"></div>
 </footer>
 
+<script src="chat.js" defer></script>
 <script>
   document.querySelectorAll('[data-shake]').forEach(b => b.addEventListener('click', () => {
     const d = document.getElementById('dialog');
