@@ -198,6 +198,9 @@ a { color: inherit; }
   font-size: 24px; line-height: 1.12;
 }
 .sticky::before { content: ""; position: absolute; left: 50%; top: -12px; width: 80px; height: 22px; translate: -50% 0; background: rgba(255,255,255,.55); transform: rotate(3deg); }
+.sticky { height: 150px; box-sizing: border-box; display: flex; }
+.sticky .note { flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; outline: none; cursor: text; caret-color: var(--violet); }
+.sticky .note:focus-visible, .sticky .note:focus { box-shadow: 0 0 0 2px rgba(122,31,255,.35); }
 .sticky p { margin: 0; }
 .sticky .slash { color: var(--violet); }
 
@@ -501,8 +504,7 @@ footer .mid a { text-underline-offset: 2px; }
     <div class="piece label" aria-hidden="true"><img class="computer" src="img/computer.png" alt="">C O L L A G E<small>v2.0.exe</small></div>
 
     <div class="piece sticky">
-      <p><span class="slash">//</span> Just some stuff.</p>
-      <p><span class="slash">//</span> Everything is a work in progress…</p>
+      <div class="note" id="note" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Sticky note (you can edit it)"><p><span class="slash">//</span> Just some stuff.</p><p><span class="slash">//</span> Everything is a work in progress…</p></div>
     </div>
 
     <div class="piece vapor" aria-hidden="true"><div class="sun"></div><div class="grid"></div></div>
@@ -736,6 +738,44 @@ footer .mid a { text-underline-offset: 2px; }
     const d = document.getElementById('dialog');
     d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
   }));
+</script>
+<script>
+/* Editable sticky note: stays inside the note, remembered in this browser */
+(() => {
+  const note = document.getElementById('note');
+  if (!note) return;
+  const KEY = 'xg-sticky';
+  try { const saved = localStorage.getItem(KEY); if (saved !== null) note.innerHTML = saved; } catch (e) {}
+  if (note.contentEditable !== 'plaintext-only') note.contentEditable = 'true';
+
+  const fits = () => note.scrollHeight <= note.clientHeight + 1 && note.scrollWidth <= note.clientWidth + 1;
+  const caret = () => {
+    const sel = getSelection();
+    if (!sel.rangeCount || !note.contains(sel.anchorNode)) return null;
+    const r = document.createRange(); r.selectNodeContents(note);
+    r.setEnd(sel.getRangeAt(0).startContainer, sel.getRangeAt(0).startOffset);
+    return r.toString().length;
+  };
+  const setCaret = (n) => {
+    const w = document.createTreeWalker(note, NodeFilter.SHOW_TEXT);
+    let node, left = n;
+    while ((node = w.nextNode())) {
+      if (left <= node.length) { const r = document.createRange(); r.setStart(node, left); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+      left -= node.length;
+    }
+  };
+  let good = note.innerHTML, goodCaret = null;
+  note.addEventListener('beforeinput', () => { good = note.innerHTML; goodCaret = caret(); });
+  note.addEventListener('input', () => {
+    if (!fits()) {           /* too much text: undo that last change */
+      note.innerHTML = good;
+      if (goodCaret !== null) setCaret(goodCaret);
+      note.animate([{ translate: '-3px 0' }, { translate: '3px 0' }, { translate: '0 0' }], 160);
+      return;
+    }
+    try { localStorage.setItem(KEY, note.innerHTML); } catch (e) {}
+  });
+})();
 </script>
 </body>
 </html>
