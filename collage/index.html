@@ -269,7 +269,7 @@ a { color: inherit; }
 .superpets .art img { object-fit: cover; object-position: 0 0; }
 
 /* chat + paint */
-.extras { display: grid; grid-template-columns: 1.1fr 1fr; gap: 30px; margin: 56px 0 0; align-items: start; }
+.extras { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 30px; margin: 56px 0 0; align-items: start; }
 .chat { transform: rotate(1deg); }
 .chat .log {
   margin: 4px 6px 6px; padding: 10px 12px; background: #fff; height: 170px; overflow: auto;
@@ -309,10 +309,21 @@ a { color: inherit; }
 .paint .canvas {
   display: flex; gap: 6px; margin: 4px 6px 6px;
 }
-.paint .tools { display: grid; grid-template-columns: repeat(2, 22px); gap: 2px; align-content: start; }
-.paint .tools i { height: 22px; background: var(--win); border: 1px solid; border-color: #fff #404040 #404040 #fff; }
+.paint .tools { display: grid; grid-template-columns: repeat(2, 24px); gap: 3px; align-content: start; }
+.paint .tools button {
+  width: 24px; height: 24px; padding: 0; cursor: pointer;
+  background: var(--win); border: 2px solid; border-color: #fff #404040 #404040 #fff;
+  display: grid; place-items: center;
+}
+.paint .tools button::after { content: ""; width: 14px; height: 14px; background: var(--c); border: 1px solid #404040; }
+.paint .tools button[aria-checked="true"] { border-color: #404040 #fff #fff #404040; background: #dcdcdc; }
+.paint .sheet { cursor: crosshair; touch-action: none; display: block; }
+.paint-bar { display: flex; align-items: center; gap: 6px; margin: 0 6px 6px; font: 12px var(--ui); }
+.paint-bar .now { width: 22px; height: 22px; border: 2px solid; border-color: #404040 #fff #fff #404040; background: #000; }
+.paint-bar .hint { flex: 1; color: #333; }
+.paint-bar .btn { min-width: 0; padding: 3px 8px; }
 .paint .sheet {
-  flex: 1; height: 196px; background: #fff url(img/langton.png) center / contain no-repeat; image-rendering: pixelated;
+  flex: 1; min-width: 0; height: 196px; background: #fff; image-rendering: pixelated;
   border: 2px solid; border-color: #404040 #fff #fff #404040;
 }
 
@@ -390,7 +401,7 @@ footer .mid a { text-underline-offset: 2px; }
   .label, .sticky { justify-self: start; }
   .column, .halftone, .smiley { display: none; }
   .files { grid-template-columns: repeat(2, 1fr); }
-  .extras { grid-template-columns: 1fr; }
+  .extras { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .board { padding: 14px 14px 0; }
@@ -560,7 +571,26 @@ footer .mid a { text-underline-offset: 2px; }
       <div class="win paint">
         <div class="bar"><span class="t">untitled_ant - Paint</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
         <div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Image</span><span>Colors</span><span>Help</span></div>
-        <div class="canvas"><div class="tools" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sheet" role="img" aria-label="The pattern Langton's Ant draws after 11,000 steps"></div></div>
+        <div class="canvas">
+          <div class="tools" id="paint-colors" role="radiogroup" aria-label="Colors">
+            <button type="button" role="radio" style="--c:#000000" aria-label="Black" aria-checked="true"></button>
+            <button type="button" role="radio" style="--c:#ffffff" aria-label="White (eraser)" aria-checked="false"></button>
+            <button type="button" role="radio" style="--c:#ff0000" aria-label="Red" aria-checked="false"></button>
+            <button type="button" role="radio" style="--c:#ffff00" aria-label="Yellow" aria-checked="false"></button>
+            <button type="button" role="radio" style="--c:#00ff00" aria-label="Lime" aria-checked="false"></button>
+            <button type="button" role="radio" style="--c:#00ffff" aria-label="Cyan" aria-checked="false"></button>
+            <button type="button" role="radio" style="--c:#0000ff" aria-label="Blue" aria-checked="false"></button>
+            <button type="button" role="radio" style="--c:#ff00ff" aria-label="Magenta" aria-checked="false"></button>
+          </div>
+          <canvas class="sheet" id="paint-sheet" aria-label="Drawing canvas: drag to draw"></canvas>
+        </div>
+        <div class="paint-bar">
+          <span class="now" id="paint-now" aria-hidden="true"></span>
+          <span class="hint">drag to draw</span>
+          <button class="btn" type="button" id="paint-size">Brush: S</button>
+          <button class="btn" type="button" id="paint-clear">Clear</button>
+          <button class="btn" type="button" id="paint-save">Save</button>
+        </div>
       </div>
     </div>
   </section>
@@ -596,6 +626,75 @@ footer .mid a { text-underline-offset: 2px; }
       out.textContent = String(count).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       box.hidden = false;
     } catch (e) { /* counter offline: just stay hidden */ }
+  })();
+</script>
+<script>
+  // Paint: a tiny drawing app in the "untitled_ant - Paint" window.
+  (() => {
+    const cv = document.getElementById('paint-sheet');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const nowEl = document.getElementById('paint-now');
+    const sizes = [[3, 'S'], [7, 'M'], [14, 'L']];
+    let color = '#000000', sizeI = 0, drawing = false, last = null;
+
+    function fit() {
+      const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight);
+      if (!w || !h || (w === cv.width && h === cv.height)) return;
+      const old = cv.width ? ctx.getImageData(0, 0, cv.width, cv.height) : null;
+      cv.width = w; cv.height = h;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      if (old) ctx.putImageData(old, 0, 0);
+    }
+    function startPicture() {
+      fit();
+      const img = new Image();
+      img.onload = () => {   // begin with the Langton's Ant pattern; draw on top of it
+        const s = Math.min(cv.width / img.width, cv.height / img.height);
+        const w = img.width * s, h = img.height * s;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+      };
+      img.src = 'img/langton.png';
+    }
+    // offsetX/Y follow the window's tilt, so lines land under the pointer
+    const pos = e => ({ x: e.offsetX * cv.width / cv.clientWidth, y: e.offsetY * cv.height / cv.clientHeight });
+    function stroke(a, b) {
+      ctx.strokeStyle = color; ctx.lineWidth = sizes[sizeI][0];
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    cv.addEventListener('pointerdown', e => {
+      drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId);
+      stroke(last, { x: last.x + .01, y: last.y });
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const p = pos(e); stroke(last, p); last = p;
+    });
+    const stop = () => { drawing = false; last = null; };
+    cv.addEventListener('pointerup', stop);
+    cv.addEventListener('pointercancel', stop);
+
+    document.querySelectorAll('#paint-colors button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#paint-colors button').forEach(x => x.setAttribute('aria-checked', 'false'));
+      b.setAttribute('aria-checked', 'true');
+      color = b.style.getPropertyValue('--c').trim();
+      nowEl.style.background = color;
+    }));
+    document.getElementById('paint-size').addEventListener('click', e => {
+      sizeI = (sizeI + 1) % sizes.length;
+      e.currentTarget.textContent = 'Brush: ' + sizes[sizeI][1];
+    });
+    document.getElementById('paint-clear').addEventListener('click', () => {
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    });
+    document.getElementById('paint-save').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'untitled_ant.png'; a.href = cv.toDataURL('image/png'); a.click();
+    });
+    window.addEventListener('resize', fit);
+    startPicture();
   })();
 </script>
 <script src="chat.js" defer></script>
