@@ -188,6 +188,7 @@ a { color: inherit; }
   padding: 10px 16px; font-size: 26px; letter-spacing: 7px; line-height: 1.1;
 }
 .label small { display: block; font-size: 22px; letter-spacing: 2px; }
+.label .computer { position: absolute; left: 50%; bottom: calc(100% - 4px); width: 176px; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(5px 4px 0 rgba(0,0,0,.25)); }
 
 .sticky {
   left: 840px; top: 600px; width: 250px; z-index: 6;
@@ -414,6 +415,8 @@ footer .mid a { text-underline-offset: 2px; }
   .vapor { height: 190px; order: 3; }
   .cake { order: 4; } .dialog { order: 5; } .label { order: 6; } .sticky { order: 7; }
   .label, .sticky { justify-self: start; }
+  .label { margin-top: 190px; }
+  .label, .sticky { align-self: end; }
   .column, .goggles, .halftone, .smiley { display: none; }
   .files { grid-template-columns: repeat(2, 1fr); }
   .extras { grid-template-columns: minmax(0, 1fr); }
@@ -494,7 +497,7 @@ footer .mid a { text-underline-offset: 2px; }
       <span>.COM</span>
     </h1>
 
-    <div class="piece label" aria-hidden="true">C O L L A G E<small>v2.0.exe</small></div>
+    <div class="piece label" aria-hidden="true"><img class="computer" src="img/computer.png" alt="">C O L L A G E<small>v2.0.exe</small></div>
 
     <div class="piece sticky">
       <p><span class="slash">//</span> Just some stuff.</p>
@@ -551,7 +554,7 @@ footer .mid a { text-underline-offset: 2px; }
         <div class="status"><span>Spectrum Studio</span><b>Open ▸</b></div></a></li>
       <li><a class="file win stickies" href="/idea-board" target="_blank" rel="noopener">
         <div class="bar"><span class="t">idea_board.txt</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
-        <div class="art"><img src="img/idea-board.jpg" alt="" loading="lazy"></div>
+        <div class="art"><img src="img/idea-board-riso.jpg" alt="" loading="lazy"></div>
         <div class="status"><span>Idea Board</span><b>Open ▸</b></div></a></li>
       <li><a class="file win langton" href="/langtons-ant" target="_blank" rel="noopener">
         <div class="bar"><span class="t">langtons_ant.dll</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
