@@ -569,7 +569,7 @@ footer .mid a { text-underline-offset: 2px; }
         <div class="typing" id="chat-typing" aria-hidden="true"></div>
       </div>
       <div class="win paint">
-        <div class="bar"><span class="t">untitled_ant - Paint</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="bar"><span class="t">untitled_art - Paint</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
         <div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Image</span><span>Colors</span><span>Help</span></div>
         <div class="canvas">
           <div class="tools" id="paint-colors" role="radiogroup" aria-label="Colors">
@@ -629,7 +629,7 @@ footer .mid a { text-underline-offset: 2px; }
   })();
 </script>
 <script>
-  // Paint: a tiny drawing app in the "untitled_ant - Paint" window.
+  // Paint: a tiny drawing app in the "untitled_art - Paint" window.
   (() => {
     const cv = document.getElementById('paint-sheet');
     if (!cv) return;
@@ -691,7 +691,7 @@ footer .mid a { text-underline-offset: 2px; }
     });
     document.getElementById('paint-save').addEventListener('click', () => {
       const a = document.createElement('a');
-      a.download = 'untitled_ant.png'; a.href = cv.toDataURL('image/png'); a.click();
+      a.download = 'untitled_art.png'; a.href = cv.toDataURL('image/png'); a.click();
     });
     window.addEventListener('resize', fit);
     startPicture();
