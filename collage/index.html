@@ -219,6 +219,7 @@ a { color: inherit; }
   transform: perspective(160px) rotateX(55deg); transform-origin: top;
 }
 .column { left: 1110px; top: 560px; width: 96px; z-index: 3; filter: drop-shadow(6px 8px 0 rgba(0,0,0,.2)); }
+.goggles { left: 1092px; top: 528px; width: 132px; z-index: 4; transform: rotate(-8deg); filter: drop-shadow(4px 5px 0 rgba(0,0,0,.22)); }
 
 .halftone {
   left: 40px; top: 690px; width: 150px; height: 120px; z-index: 2;
@@ -412,7 +413,7 @@ footer .mid a { text-underline-offset: 2px; }
   .vapor { height: 190px; order: 3; }
   .cake { order: 4; } .dialog { order: 5; } .label { order: 6; } .sticky { order: 7; }
   .label, .sticky { justify-self: start; }
-  .column, .halftone, .smiley { display: none; }
+  .column, .goggles, .halftone, .smiley { display: none; }
   .files { grid-template-columns: repeat(2, 1fr); }
   .extras { grid-template-columns: minmax(0, 1fr); }
 }
@@ -501,6 +502,7 @@ footer .mid a { text-underline-offset: 2px; }
 
     <div class="piece vapor" aria-hidden="true"><div class="sun"></div><div class="grid"></div></div>
 
+    <img class="piece goggles" src="img/goggles.png" alt="" aria-hidden="true">
     <svg class="piece column" viewBox="0 0 96 260" aria-hidden="true">
       <defs><linearGradient id="pk" x1="0" x2="1"><stop offset="0" stop-color="#ff7ad9"/><stop offset=".5" stop-color="#ff3fbf"/><stop offset="1" stop-color="#b8128a"/></linearGradient></defs>
       <path d="M6 6h84v12H6zM14 18c0 10 10 14 34 14s34-4 34-14z" fill="url(#pk)" stroke="#5a0040" stroke-width="2"/>
@@ -656,13 +658,13 @@ footer .mid a { text-underline-offset: 2px; }
     function startPicture() {
       fit();
       const img = new Image();
-      img.onload = () => {   // begin with the Langton's Ant pattern; draw on top of it
+      img.onload = () => {   // begin with a starter drawing; draw on top of it
         const s = Math.min(cv.width / img.width, cv.height / img.height);
         const w = img.width * s, h = img.height * s;
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
         ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
       };
-      img.src = 'img/langton.png';
+      img.src = 'img/paint-start.png';
     }
     // offsetX/Y follow the window's tilt, so lines land under the pointer
     const pos = e => ({ x: e.offsetX * cv.width / cv.clientWidth, y: e.offsetY * cv.height / cv.clientHeight });
