@@ -88,6 +88,9 @@ a { color: inherit; }
 }
 .win .menu { display: flex; gap: 12px; padding: 3px 8px; }
 .win .menu span::first-letter { text-decoration: underline; }
+.chat .menu { align-items: center; }
+.chat .mute { margin-left: auto; padding: 1px 6px; font: 12px var(--ui); color: #000; background: var(--win); cursor: pointer; border: 1px solid; border-color: #fff #404040 #404040 #fff; }
+.chat .mute[aria-pressed="true"] { border-color: #404040 #fff #fff #404040; background: repeating-conic-gradient(#c3c3c3 0 25%, #fff 0 50%) 0 0 / 2px 2px; }
 .btn {
   display: inline-block; min-width: 74px; padding: 5px 10px; text-align: center;
   background: var(--win); color: #000; text-decoration: none; cursor: pointer;
@@ -703,7 +706,7 @@ footer .mid a { text-underline-offset: 2px; }
       <div class="win chat" id="chat">
         <img class="floppy" id="floppy" src="img/floppy.png" alt="" aria-hidden="true">
         <div class="bar"><span class="t">chat_room.exe — #xgassman</span><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
-        <div class="menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+        <div class="menu"><span aria-hidden="true">File</span><span aria-hidden="true">Edit</span><span aria-hidden="true">View</span><span aria-hidden="true">Help</span><button type="button" class="mute" id="chat-mute" aria-pressed="false" title="Mute the chat room">&#x1F50A; Mute</button></div>
         <div class="log" id="chat-log" role="log" aria-live="polite" aria-label="Chat room">
           <p><b>&lt;visitor&gt;</b> is this site finished</p>
           <p class="me"><b>&lt;xgassman&gt;</b> it’s a work in progress</p>
@@ -755,7 +758,7 @@ footer .mid a { text-underline-offset: 2px; }
       <div class="tv-screen" id="tv-screen"><p class="tv-note" id="tv-note" hidden></p></div>
       <img class="tv-frame" src="img/tv-frame.webp" alt="" width="1000" height="938" loading="lazy">
       <img class="tv-off" src="img/tv-off.webp" alt="" width="1000" height="938" loading="lazy">
-      <button type="button" class="tv-start" id="tv-start"><span>PUSH THE RED BUTTON<br>or click here to play</span></button>
+      <button type="button" class="tv-start" id="tv-start"><span>PUSH OFF-ON<br>or click here to play</span></button>
       <span class="tv-led" aria-hidden="true">03</span>
       <button type="button" class="tv-power" id="tv-power" aria-pressed="false" aria-label="TV power"></button>
     </div>

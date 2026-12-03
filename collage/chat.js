@@ -136,6 +136,7 @@
   };
   let nick = store.get('xg-nick') || 'visitor';
   let sound = store.get('xg-beep') === 'on';
+  let muted = store.get('xg-chat-mute') === 'on';
   let lastTyped = 0, busy = false, ambientCount = 0;
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const fill = t => t.replace(/\{nick\}/g, nick);
@@ -162,7 +163,7 @@
   }
 
   function beep() {
-    if (!sound) return;
+    if (!sound || muted) return;
     try {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
       const ctx = beep.ctx || (beep.ctx = new C());
@@ -203,7 +204,7 @@
 
   const COMMANDS = {
     help() {
-      say('i can: /games · /play <game> · /random · /roll 2d6 · /joke · /nick <name> · /me <action> · /beep · /clear. or just chat!', 400);
+      say('i can: /games · /play <game> · /random · /roll 2d6 · /joke · /nick <name> · /me <action> · /beep · /mute · /clear. or just chat!', 400);
     },
     games() {
       say('the disk contains: ' + GAMES.map(g => g.name).join(' · ') + '. say /play <name>!', 400);
@@ -235,6 +236,7 @@
       say(pick(['nice to meet you, {nick}!', 'saved to disk: {nick} ✓', 'i’ll remember you, {nick}!']));
     },
     me(arg) { if (arg) line('', '* ' + nick + ' ' + arg, 'sys'); },
+    mute() { setMute(!muted); },
     beep() {
       sound = !sound; store.set('xg-beep', sound ? 'on' : 'off');
       say(sound ? 'beep sounds ON 🔊' : 'beep sounds off 🔇', 300); if (sound) setTimeout(beep, 400);
@@ -290,7 +292,7 @@
   const here = new Set(), said = new Set();
   function ambient() {
     const quiet = Date.now() - lastTyped < 20000;
-    if (!document.hidden && !busy && !quiet && ambientCount < 12) {
+    if (!muted && !document.hidden && !busy && !quiet && ambientCount < 12) {
       const who = pick(names);
       if (!here.has(who)) { here.add(who); sys(who + ' has joined #xgassman'); }
       else if (Math.random() < 0.15) { here.delete(who); sys(who + ' has left (connection reset by peer)'); }
@@ -305,6 +307,17 @@
     }
     setTimeout(ambient, 18000 + Math.random() * 22000);
   }
+
+  // ---------------------------------------------------------------- mute
+  // Muted: the regulars stop chatting and no beeps. Floppy still answers you.
+  const muteBtn = $('chat-mute');
+  function setMute(on, quietly) {
+    muted = on; store.set('xg-chat-mute', on ? 'on' : 'off');
+    if (muteBtn) { muteBtn.setAttribute('aria-pressed', String(on)); muteBtn.innerHTML = on ? '&#x1F507; Muted' : '&#x1F50A; Mute'; muteBtn.title = on ? 'Unmute the chat room' : 'Mute the chat room'; }
+    if (!quietly) sys(on ? 'chat muted. the room goes quiet 🔇' : 'chat unmuted 🔊');
+  }
+  muteBtn && muteBtn.addEventListener('click', () => setMute(!muted));
+  setMute(muted, true);
 
   // --------------------------------------------------------------- blink
   setInterval(() => {
