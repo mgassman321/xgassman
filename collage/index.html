@@ -195,9 +195,10 @@ a { color: inherit; }
 .label small { display: block; font-size: 22px; letter-spacing: 2px; }
 .label .minitv { position: absolute; left: 50%; bottom: calc(100% - 3px); width: 180px; transform: translateX(-50%); filter: drop-shadow(5px 4px 0 rgba(0,0,0,.25)); }
 .label .minitv img { display: block; width: 100%; height: auto; pointer-events: none; }
-.label .snood { position: absolute; left: calc(50% + 93px); bottom: calc(100% - 2px); width: 50px; z-index: 2; transform: rotate(8deg); transition: transform .2s; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.25)); }
+.label .snood { position: absolute; left: calc(50% + 93px); bottom: calc(100% - 2px); width: 50px; z-index: 2; transform: rotate(8deg); filter: drop-shadow(4px 4px 0 rgba(0,0,0,.25)); }
 .label .snood img { display: block; width: 100%; height: auto; }
-.label .snood:hover, .label .snood:focus-visible { transform: rotate(-6deg) translateY(-4px) scale(1.08); }
+.label .snood .wow { position: absolute; inset: 0; opacity: 0; }
+.label .snood:hover .wow, .label .snood:focus-visible .wow, .label .snood:active .wow { opacity: 1; }
 
 .sticky {
   left: 840px; top: 600px; width: 250px; z-index: 6;
@@ -638,7 +639,7 @@ footer .mid a { text-underline-offset: 2px; }
       <span>.COM</span>
     </h1>
 
-    <div class="piece label"><span class="minitv"><img src="img/tv-mini.webp" alt="" width="180" height="169"><button type="button" class="minipower" id="minipower" title="Turn on the TV (Freedoom)" aria-label="Turn on the TV and play Freedoom at the bottom of the page"></button></span><a class="snood" href="https://classicreload.com/play/snood-full-game-online.html" target="_blank" rel="noopener" title="Snood!" aria-label="Play Snood (opens in a new tab)"><img src="img/snood.png" alt="" width="160" height="160"></a><span aria-hidden="true">F R E E D O O M<small>v2.0.exe</small></span></div>
+    <div class="piece label"><span class="minitv"><img src="img/tv-mini.webp" alt="" width="180" height="169"><button type="button" class="minipower" id="minipower" title="Turn on the TV (Freedoom)" aria-label="Turn on the TV and play Freedoom at the bottom of the page"></button></span><a class="snood" href="https://classicreload.com/play/snood-full-game-online.html" target="_blank" rel="noopener" title="Snood!" aria-label="Play Snood (opens in a new tab)"><img src="img/snood.png" alt="" width="160" height="160"><img class="wow" src="img/snood-wow.png" alt="" width="160" height="160"></a><span aria-hidden="true">F R E E D O O M<small>v2.0.exe</small></span></div>
 
     <div class="piece sticky">
       <div class="note" id="note" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Sticky note (you can edit it)"><p><span class="slash">//</span> Just some stuff.</p><p><span class="slash">//</span> Everything is a work in progress…</p></div>
