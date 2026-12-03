@@ -107,7 +107,9 @@ a { color: inherit; }
 .rail ul { list-style: none; margin: 18px 0 0; padding: 0; }
 .rail li a { text-decoration: none; }
 .rail li a:hover { background: var(--ink); color: var(--lime); }
-.rail .smile { margin: 22px 0 4px; width: 40px; height: 40px; }
+.rail .smile { margin: 22px 0 4px; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: block; }
+.rail .smile svg { display: block; width: 100%; height: 100%; }
+.rail .smile:hover { color: var(--pink); }
 .rail .icons { display: grid; gap: 18px; margin-top: 64px; }
 .rail .icons svg { width: 26px; height: 26px; }
 .rail .icons { position: relative; justify-items: start; }
@@ -188,7 +190,8 @@ a { color: inherit; }
   padding: 10px 16px; font-size: 26px; letter-spacing: 7px; line-height: 1.1;
 }
 .label small { display: block; font-size: 22px; letter-spacing: 2px; }
-.label .computer { position: absolute; left: 50%; bottom: calc(100% - 4px); width: 176px; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(5px 4px 0 rgba(0,0,0,.25)); }
+.label .minitv { position: absolute; left: 50%; bottom: calc(100% - 3px); width: 180px; transform: translateX(-50%); filter: drop-shadow(5px 4px 0 rgba(0,0,0,.25)); }
+.label .minitv img { display: block; width: 100%; height: auto; pointer-events: none; }
 
 .sticky {
   left: 840px; top: 600px; width: 250px; z-index: 6;
@@ -375,6 +378,8 @@ footer .barcode {
   width: 150px; height: 46px; justify-self: end;
   background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 7px, transparent 7px 9px, var(--ink) 9px 10px, transparent 10px 13px);
 }
+.cheese { font-size: 13px; text-decoration: none; display: inline-block; transition: transform .2s; }
+.cheese:hover, .cheese:focus-visible { transform: rotate(-15deg) scale(1.3); }
 footer .mid { text-align: center; font-family: var(--ui); font-size: 12px; }
 footer .mid a { text-underline-offset: 2px; }
 .wip {
@@ -404,15 +409,15 @@ footer .mid a { text-underline-offset: 2px; }
 .switch:hover::after, .switch:focus-visible::after { opacity: 1; }
 @media (max-width: 640px) { .switch { width: 44px; height: 44px; right: 12px; bottom: 12px; } .switch b { font-size: 25px; } }
 
-/* ---------- Red button on the computer ---------- */
-.label .redbtn {
-  position: absolute; left: calc(50% + 39px); top: -106px; width: 26px; height: 26px; z-index: 2;
-  border: 0; border-radius: 50%; padding: 0; background: transparent; cursor: pointer;
-  animation: redglow 2.4s ease-in-out infinite;
+/* ---------- Power switch on the mini TV ---------- */
+.label .minipower {
+  position: absolute; left: 5.5%; top: 81.5%; width: 21%; height: 10%; z-index: 2;
+  border: 0; border-radius: 3px; padding: 0; background: transparent; cursor: pointer;
+  animation: powerglow 2.4s ease-in-out infinite;
 }
-.label .redbtn:hover, .label .redbtn:focus-visible { box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 18px 6px rgba(255,70,50,.9); animation: none; }
-.label .redbtn:active { transform: translateY(1px); }
-@keyframes redglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,70,50,0); } 50% { box-shadow: 0 0 12px 4px rgba(255,70,50,.65); } }
+.label .minipower:hover, .label .minipower:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 14px 4px rgba(57,255,90,.85); animation: none; outline: none; }
+.label .minipower:active { transform: translateY(1px); }
+@keyframes powerglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(57,255,90,0); } 50% { box-shadow: 0 0 10px 3px rgba(57,255,90,.6); } }
 
 /* ---------- TV with Freedoom ---------- */
 .tvsec { margin: 56px auto 0; padding-bottom: 20px; text-align: center; }
@@ -583,7 +588,7 @@ footer .mid a { text-underline-offset: 2px; }
         <li><a href="/idea-board">ideas.txt</a></li>
         <li><a href="/langtons-ant">ant.dll</a></li>
       </ul>
-      <svg class="smile" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="14" cy="16" r="1.6" fill="currentColor"/><circle cx="26" cy="16" r="1.6" fill="currentColor"/><path d="M12 24c4 5 12 5 16 0"/></svg>
+      <button type="button" class="smile" id="smile" aria-pressed="false" aria-label="Smiley face" title="Hi"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="14" cy="16" r="1.6" fill="currentColor"/><circle cx="26" cy="16" r="1.6" fill="currentColor"/><path id="smile-mouth" d="M12 24c4 5 12 5 16 0"/></svg></button>
       <div class="ver">v2.0</div>
       <div class="icons">
         <a href="/" title="Classic home page" aria-label="Classic home page"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12 13 3l10 9M6 10v13h14V10"/></svg></a>
@@ -625,7 +630,7 @@ footer .mid a { text-underline-offset: 2px; }
       <span>.COM</span>
     </h1>
 
-    <div class="piece label"><img class="computer" src="img/computer.png" alt=""><button type="button" class="redbtn" id="redbtn" title="Play Freedoom on the TV" aria-label="Play Freedoom on the TV at the bottom of the page"></button><span aria-hidden="true">C O L L A G E<small>v2.0.exe</small></span></div>
+    <div class="piece label"><span class="minitv"><img src="img/tv-mini.webp" alt="" width="180" height="169"><button type="button" class="minipower" id="minipower" title="Turn on the TV (Freedoom)" aria-label="Turn on the TV and play Freedoom at the bottom of the page"></button></span><span aria-hidden="true">C O L L A G E<small>v2.0.exe</small></span></div>
 
     <div class="piece sticky">
       <div class="note" id="note" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Sticky note (you can edit it)"><p><span class="slash">//</span> Just some stuff.</p><p><span class="slash">//</span> Everything is a work in progress…</p></div>
@@ -755,7 +760,7 @@ footer .mid a { text-underline-offset: 2px; }
 
 <div class="strip" aria-hidden="true"></div>
 <footer>
-  <div>image_source: xgassman<br><a href="/nothing-here">404_not_found</a> · <a href="/">classic_view</a></div>
+  <div>image_source: xgassman<br><a href="/nothing-here">404_not_found</a> · <a href="/">classic_view</a> <a class="cheese" href="https://www.youtube.com/watch?v=EIyixC9NsLI" target="_blank" rel="noopener" title="cheese" aria-label="Cheese (opens a YouTube video in a new tab)">&#x1F9C0;</a></div>
   <div class="mid"><span class="wip">Work in<big>Progress</big>handle with care</span><br><br>This site uses Google Analytics to count visits. <a href="/privacy">Privacy</a></div>
   <div class="barcode" aria-hidden="true"></div>
 </footer>
@@ -994,7 +999,7 @@ footer .mid a { text-underline-offset: 2px; }
 
   document.getElementById('tv-start').addEventListener('click', on);
   power.addEventListener('click', () => tv.classList.contains('on') ? off() : on());
-  document.getElementById('redbtn')?.addEventListener('click', () => {
+  document.getElementById('minipower')?.addEventListener('click', () => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById('tv').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
     on();
@@ -1045,6 +1050,18 @@ footer .mid a { text-underline-offset: 2px; }
   // keep the x. switch from covering the clock
   const sw = document.getElementById('xg-switch');
   if (sw && 'IntersectionObserver' in window) new IntersectionObserver(([en]) => sw.classList.toggle('lift', en.isIntersecting)).observe(document.getElementById('taskbar'));
+})();
+</script>
+<script>
+/* Smiley in the rail: click to frown, click again to smile */
+(() => {
+  const b = document.getElementById('smile'), mouth = document.getElementById('smile-mouth');
+  if (!b) return;
+  b.addEventListener('click', () => {
+    const sad = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(sad));
+    mouth.setAttribute('d', sad ? 'M12 29c4-5 12-5 16 0' : 'M12 24c4 5 12 5 16 0');
+  });
 })();
 </script>
 </body>
