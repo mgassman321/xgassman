@@ -452,6 +452,82 @@ footer .mid a { text-underline-offset: 2px; }
 .tv-credit { margin: 8px 0 0; font: 16px var(--mono); opacity: .75; }
 .tv-credit a { color: inherit; }
 
+/* ---------- Win95-style taskbar ---------- */
+.taskbar {
+  position: relative; z-index: 40; display: flex; align-items: center; gap: 4px;
+  height: 34px; padding: 3px 3px 2px; box-sizing: border-box;
+  background: var(--win); border-top: 1px solid #dfdfdf; box-shadow: inset 0 1px 0 #fff;
+  font: 12px var(--ui); color: #000;
+}
+.taskbar button, .taskbar a { font: inherit; color: inherit; }
+.taskbar img { image-rendering: pixelated; }
+.begin, .task, .tray { border: 2px solid; height: 26px; box-sizing: border-box; display: flex; align-items: center; gap: 5px; }
+.begin {
+  padding: 0 7px 0 5px; background: var(--win); cursor: pointer;
+  border-color: #fff #000 #000 #fff; box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+.begin b { font-weight: 700; letter-spacing: .2px; }
+.begin[aria-expanded="true"] { border-color: #000 #fff #fff #000; box-shadow: inset 1px 1px 0 #808080; padding: 1px 6px 0 6px; background: repeating-conic-gradient(#c3c3c3 0 25%, #fff 0 50%) 0 0 / 2px 2px; }
+.begin:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+.task {
+  min-width: 0; width: 170px; padding: 0 6px; white-space: nowrap; overflow: hidden; font-weight: 700;
+  border-color: #000 #fff #fff #000; box-shadow: inset 1px 1px 0 #808080;
+  background: repeating-conic-gradient(#c3c3c3 0 25%, #fff 0 50%) 0 0 / 2px 2px;
+}
+.tray { margin-left: auto; padding: 0 10px; border-width: 1px; border-color: #808080 #fff #fff #808080; }
+.begin-wrap { position: relative; }
+.bmenu {
+  position: absolute; left: -1px; bottom: calc(100% + 3px); display: flex;
+  background: var(--win); border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080;
+}
+.bmenu[hidden] { display: none; }
+.bmenu .side {
+  width: 24px; background: linear-gradient(#000080, #1084d0); color: #c3c3c3;
+  writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 0; text-align: right;
+  font: 20px/24px Arial Black, Arial, sans-serif; letter-spacing: .5px;
+}
+.bmenu .side b { color: #fff; }
+.bmenu ul { list-style: none; margin: 0; padding: 2px; }
+.bmenu > ul { width: 178px; }
+.bmenu li { position: relative; }
+.bmenu li > button, .bmenu li > a {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  padding: 6px 8px 6px 6px; border: 0; background: none; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.bmenu > ul > li > button { padding: 9px 8px 9px 6px; font-size: 13px; }
+.bmenu .ico { width: 24px; height: 24px; flex: none; }
+.bmenu .fly .ico, .bmenu .fly img { width: 16px; height: 16px; flex: none; }
+.bmenu li > button span { flex: 1; }
+.bmenu li > button i { font-style: normal; font-size: 10px; }
+.bmenu li > button:hover, .bmenu li > a:hover, .bmenu li > button:focus-visible, .bmenu li > a:focus-visible,
+.bmenu .sub.open > button, .bmenu .sub:hover > button { background: #000080; color: #fff; outline: none; }
+.bmenu .sep { height: 0; margin: 3px 2px; border-top: 1px solid #808080; border-bottom: 1px solid #fff; }
+.bmenu .fly {
+  display: none; position: absolute; left: calc(100% - 3px); bottom: -4px; min-width: 240px;
+  background: var(--win); border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 4px 4px 0 rgba(0,0,0,.2);
+}
+.bmenu .sub:hover > .fly, .bmenu .sub.open > .fly { display: block; }
+.logoff { padding: 0; width: min(330px, 92vw); }
+.logoff::backdrop { background: repeating-conic-gradient(rgba(0,0,0,.45) 0 25%, transparent 0 50%) 0 0 / 2px 2px; }
+.logoff .body { display: flex; align-items: center; gap: 14px; padding: 18px 16px 8px; }
+.logoff .body .ico { width: 34px; height: 34px; flex: none; }
+.logoff .body p { margin: 0; font-size: 12px; }
+.logoff.toobad .body p { font: 700 22px var(--ui); }
+.logoff .row { display: flex; justify-content: center; gap: 10px; padding: 10px 10px 14px; }
+.logoff.toobad .row { visibility: hidden; }
+.logoff .ctl i { cursor: pointer; }
+.switch.lift { bottom: 52px; }
+@media (max-width: 640px) {
+  .task { display: none; }
+  .bmenu .fly { position: static; min-width: 0; border: 0; box-shadow: none; padding-left: 12px; }
+  .bmenu .sub:hover > .fly { display: none; }
+  .bmenu .sub.open > .fly { display: block; }
+  .bmenu > ul { width: min(250px, 80vw); }
+  .bmenu .fly a { white-space: normal; }
+}
+
 /* ---------- Narrow screens: unstack the collage ---------- */
 @media (max-width: 1100px) {
   .hero { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -684,6 +760,47 @@ footer .mid a { text-underline-offset: 2px; }
   <div class="barcode" aria-hidden="true"></div>
 </footer>
 
+<nav class="taskbar" id="taskbar" aria-label="Taskbar">
+  <div class="begin-wrap">
+    <button type="button" class="begin" id="begin" aria-expanded="false" aria-controls="begin-menu"><img src="/favicons/xgassman.png" alt="" width="16" height="16"><b>Begin</b></button>
+    <div class="bmenu" id="begin-menu" hidden>
+      <div class="side" aria-hidden="true"><b>xgassman</b>95</div>
+      <ul role="menu" aria-label="Begin">
+        <li class="sub">
+          <button type="button" role="menuitem" aria-haspopup="true" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h8l2 2h10v12H2z" fill="#f4d35e" stroke="#000"/><path d="M2 10h20" stroke="#b8962e"/></svg><span><u>P</u>rograms</span><i aria-hidden="true">&#9656;</i></button>
+          <ul class="fly" role="menu" aria-label="Programs">
+            <li><a role="menuitem" href="/superpets" target="_blank" rel="noopener"><img src="/favicons/superpets.png" alt="" width="16" height="16">Sawyer&rsquo;s Skateboarding Superpets</a></li>
+            <li><a role="menuitem" href="/hot-dog-dropper" target="_blank" rel="noopener"><img src="/favicons/pope.png" alt="" width="16" height="16">Da Chicago Pope Hot Dog Dropper Game</a></li>
+            <li><a role="menuitem" href="/wasteland/" target="_blank" rel="noopener"><img src="/favicons/wasteland.png" alt="" width="16" height="16">Wasteland</a></li>
+            <li><a role="menuitem" href="/cake-land/" target="_blank" rel="noopener"><img src="/favicons/cakeland.png" alt="" width="16" height="16">Cake Land</a></li>
+            <li><a role="menuitem" href="/dice" target="_blank" rel="noopener"><img src="/favicons/dice.png" alt="" width="16" height="16">Dice</a></li>
+            <li><a role="menuitem" href="/downhill" target="_blank" rel="noopener"><img src="/favicons/downhill.png" alt="" width="16" height="16">Downhill</a></li>
+            <li><a role="menuitem" href="/spectrum-studio" target="_blank" rel="noopener"><img src="/favicons/spectrum.png" alt="" width="16" height="16">Spectrum Studio</a></li>
+            <li><a role="menuitem" href="/idea-board" target="_blank" rel="noopener"><img src="/favicons/stickies.png" alt="" width="16" height="16">Idea Board</a></li>
+            <li><a role="menuitem" href="/langtons-ant" target="_blank" rel="noopener"><img src="/favicons/langton.png" alt="" width="16" height="16">Langton&rsquo;s Ant</a></li>
+          </ul>
+        </li>
+        <li class="sub">
+          <button type="button" role="menuitem" aria-haspopup="true" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" fill="#c3c3c3" stroke="#000"/><rect x="5" y="6" width="14" height="9" fill="#0a7a7a"/><rect x="8" y="18" width="8" height="2" fill="#808080" stroke="#000"/></svg><span><u>S</u>ettings</span><i aria-hidden="true">&#9656;</i></button>
+          <ul class="fly" role="menu" aria-label="Settings">
+            <li><a role="menuitem" href="/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="#191a18"/><text x="12" y="16.5" font-family="Arial" font-weight="700" font-size="12" fill="#eee" text-anchor="middle">x.</text></svg>Switch to classic view</a></li>
+          </ul>
+        </li>
+        <li class="sep" role="separator"></li>
+        <li><button type="button" role="menuitem" id="logoff"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.5" fill="#f4d35e" stroke="#000"/><circle cx="8" cy="12" r="1.5" fill="#000"/><path d="M12.5 12H22M18 12v3M21 12v3" stroke="#000" stroke-width="2"/></svg><span><u>L</u>og Off xgassman&hellip;</span></button></li>
+      </ul>
+    </div>
+  </div>
+  <span class="task" aria-hidden="true"><img src="/favicons/xgassman.png" alt="" width="16" height="16">C:\XGASSMAN\</span>
+  <div class="tray"><time id="clock"></time></div>
+</nav>
+
+<dialog class="win logoff" id="logoff-dlg" aria-labelledby="logoff-t">
+  <div class="bar"><span class="t" id="logoff-t">Log Off xgassman</span><span class="ctl"><i role="button" tabindex="-1" data-no aria-label="Close">&times;</i></span></div>
+  <div class="body"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.5" fill="#f4d35e" stroke="#000"/><circle cx="8" cy="12" r="1.5" fill="#000"/><path d="M12.5 12H22M18 12v3M21 12v3" stroke="#000" stroke-width="2"/></svg><p id="logoff-q">Are you sure you want to log off?</p></div>
+  <div class="row" id="logoff-row"><button type="button" class="btn" id="logoff-yes">Yes</button><button type="button" class="btn" data-no>No</button></div>
+</dialog>
+
 <a class="switch" id="xg-switch" href="/" data-tip="classic view" aria-label="Switch to the classic version of this page"><b aria-hidden="true">x<span>.</span></b></a>
 <script>
   // Visitor counter. Paste the Cloudflare Worker address between the quotes.
@@ -882,6 +999,52 @@ footer .mid a { text-underline-offset: 2px; }
     document.getElementById('tv').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
     on();
   });
+})();
+</script>
+<script>
+/* Win95-style taskbar: Begin menu, clock, Log Off */
+(() => {
+  const begin = document.getElementById('begin'), menu = document.getElementById('begin-menu');
+  if (!begin) return;
+  const subs = [...menu.querySelectorAll('.sub')];
+  const closeSubs = () => subs.forEach((li) => { li.classList.remove('open'); li.firstElementChild.setAttribute('aria-expanded', 'false'); });
+  const open = (yes) => { menu.hidden = !yes; begin.setAttribute('aria-expanded', String(yes)); if (!yes) closeSubs(); };
+  begin.addEventListener('click', (e) => { e.stopPropagation(); open(menu.hidden); });
+  subs.forEach((li) => {
+    const b = li.firstElementChild;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const was = li.classList.contains('open'); closeSubs();
+      if (!was) { li.classList.add('open'); b.setAttribute('aria-expanded', 'true'); li.querySelector('.fly a')?.focus(); }
+    });
+    li.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) { closeSubs(); } });
+  });
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) open(false); });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.begin-wrap')) open(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { open(false); begin.focus(); } });
+
+  // clock in the tray
+  const clock = document.getElementById('clock');
+  const tick = () => { const d = new Date(); clock.dateTime = d.toISOString(); clock.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  tick(); setInterval(tick, 15000);
+
+  // Log Off
+  const dlg = document.getElementById('logoff-dlg'), q = document.getElementById('logoff-q');
+  const reset = () => { dlg.classList.remove('toobad'); q.textContent = 'Are you sure you want to log off?'; };
+  document.getElementById('logoff').addEventListener('click', () => { open(false); reset(); dlg.showModal(); document.getElementById('logoff-yes').focus(); });
+  dlg.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+  document.getElementById('logoff-yes').addEventListener('click', () => {
+    dlg.classList.add('toobad'); q.textContent = 'Too bad.';
+    setTimeout(() => {
+      dlg.close();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    }, 1300);
+  });
+
+  // keep the x. switch from covering the clock
+  const sw = document.getElementById('xg-switch');
+  if (sw && 'IntersectionObserver' in window) new IntersectionObserver(([en]) => sw.classList.toggle('lift', en.isIntersecting)).observe(document.getElementById('taskbar'));
 })();
 </script>
 </body>
