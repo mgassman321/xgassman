@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Freedoom · xgassman</title>
+<style>
+  @font-face { font-family: "VT323"; src: url(../fonts/vt323.woff2) format("woff2"); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; image-rendering: pixelated; background: #000; }
+  #msg { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; color: #7dff8a; font: 26px/1.2 "VT323", monospace; text-align: center; text-shadow: 0 0 6px #2f8; pointer-events: none; }
+  #msg[hidden] { display: none; }
+  #bar { width: 220px; height: 14px; border: 2px solid #7dff8a; margin: 0 auto; }
+  #bar i { display: block; height: 100%; width: 0; background: #7dff8a; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+<div id="msg"><span id="txt">LOADING FREEDOOM…</span><div id="bar"><i id="fill"></i></div></div>
+<script>
+  /* Freedoom (BSD license) on a WebAssembly build of Chocolate Doom (GNU GPL).
+     Source and changes: see SOURCE.md in this folder. */
+  const msg = document.getElementById('msg'), txt = document.getElementById('txt'), fill = document.getElementById('fill');
+  const canvas = document.getElementById('canvas');
+
+  async function loadWad() {
+    const res = await fetch('freedoom2.wad.gz');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const total = +res.headers.get('Content-Length') || 10933285;
+    let got = 0;
+    const counted = res.body.pipeThrough(new TransformStream({
+      transform(chunk, ctl) { got += chunk.length; fill.style.width = Math.min(100, got / total * 100) + '%'; ctl.enqueue(chunk); }
+    }));
+    const wad = await new Response(counted.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    return new Uint8Array(wad);
+  }
+
+  var Module = {
+    canvas,
+    noInitialRun: true,
+    locateFile: (f) => f.endsWith('.wasm') ? 'doom.wasm' : f,
+    preRun: [() => {
+      ENV.SDL_EMSCRIPTEN_KEYBOARD_ELEMENT = '#canvas';
+      FS.createPreloadedFile('/', 'default.cfg', 'default.cfg', true, true);
+      FS.createPreloadedFile('/', 'chocolate-doom.cfg', 'chocolate-doom.cfg', true, true);
+      addRunDependency('wad');
+      loadWad().then((bytes) => {
+        FS.writeFile('/freedoom2.wad', bytes);
+        txt.textContent = 'STARTING…';
+        removeRunDependency('wad');
+      }).catch(() => { txt.textContent = 'COULD NOT LOAD THE GAME. TRY AGAIN.'; });
+    }],
+    onRuntimeInitialized: () => {
+      msg.hidden = true;
+      canvas.focus();
+      callMain(['-iwad', 'freedoom2.wad', '-window', '-nogui', '-config', 'default.cfg', '-extraconfig', 'chocolate-doom.cfg']);
+    },
+    print: (t) => console.log(t),
+    printErr: (t) => console.warn(t),
+  };
+
+  // keep game keys from scrolling the page around the TV
+  const GAME_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown', 'Home', 'End', 'Tab']);
+  window.addEventListener('keydown', (e) => { if (GAME_KEYS.has(e.key)) e.preventDefault(); }, { capture: true });
+  canvas.addEventListener('mousedown', () => canvas.focus());
+  window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'focus') canvas.focus(); });
+</script>
+<script src="doom.js"></script>
+</body>
+</html>

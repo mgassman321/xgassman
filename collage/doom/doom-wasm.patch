@@ -1,0 +1,70 @@
+diff --git a/configure.ac b/configure.ac
+index ae1320b..c15e803 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -115,7 +115,7 @@ AS_IF([test "x$with_libpng" != xno], [
+ 
+ # TODO: We currently link everything against libraries that don't need it.
+ # Use the specific library CFLAGS/LIBS variables instead of setting them here.
+-EMFLAGS="-gsource-map -s INVOKE_RUN=1 -s USE_SDL=2 -s USE_SDL_MIXER=2 -s LEGACY_GL_EMULATION=0 -s USE_SDL_NET=2 -s ASSERTIONS=0 -s WASM=1 -s ALLOW_MEMORY_GROWTH=0 -s FORCE_FILESYSTEM=1 -s EXTRA_EXPORTED_RUNTIME_METHODS=[['FS','ccall']] -s SAFE_HEAP=1 -s EXIT_RUNTIME=1 -s STACK_OVERFLOW_CHECK=1 -s PROXY_POSIX_SOCKETS=0 -s USE_PTHREADS=0 -s PROXY_TO_PTHREAD=0 -s TOTAL_MEMORY=64MB -s ERROR_ON_UNDEFINED_SYMBOLS=0 -s ASYNCIFY -O3 --source-map-base /"
++EMFLAGS="-s INVOKE_RUN=0 -s USE_SDL=2 -s USE_SDL_MIXER=2 -s USE_SDL_NET=2 -s ASSERTIONS=0 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 -s FORCE_FILESYSTEM=1 -s EXPORTED_RUNTIME_METHODS=['FS','ccall','callMain'] -s EXIT_RUNTIME=1 -s INITIAL_MEMORY=134217728 -s ERROR_ON_UNDEFINED_SYMBOLS=0 -s ASYNCIFY -O3"
+ 
+ CFLAGS="$CFLAGS $SDL_CFLAGS ${SAMPLERATE_CFLAGS:-} ${PNG_CFLAGS:-} $EMFLAGS"
+ LDFLAGS="$LDFLAGS $SDL_LIBS ${SAMPLERATE_LIBS:-} ${PNG_LIBS:-} $EMFLAGS -lwebsocket.js"
+diff --git a/opl/opl.c b/opl/opl.c
+index a1aa1d9..9bbf4d5 100644
+--- a/opl/opl.c
++++ b/opl/opl.c
+@@ -282,6 +282,10 @@ void OPL_WriteRegister(int reg, int value)
+ 
+ opl_init_result_t OPL_Detect(void)
+ {
++#ifdef __EMSCRIPTEN__
++    /* emulated chip: skip the timer-based probe (it would block the browser) */
++    return OPL_INIT_OPL2;
++#endif
+     int result1, result2;
+     int i;
+ 
+diff --git a/src/doom/r_defs.h b/src/doom/r_defs.h
+index d87ca38..439eb74 100644
+--- a/src/doom/r_defs.h
++++ b/src/doom/r_defs.h
+@@ -392,7 +392,7 @@ typedef struct
+     // If false use 0 for any position.
+     // Note: as eight entries are available,
+     //  we might as well insert the same name eight times.
+-    boolean	rotate;
++    int	rotate; // -1 = not set yet, so it cannot be a bool
+ 
+     // Lump to use for view angles 0-7.
+     short	lump[8];
+diff --git a/src/doomtype.h b/src/doomtype.h
+index 9947a07..0fa92d9 100644
+--- a/src/doomtype.h
++++ b/src/doomtype.h
+@@ -100,22 +100,11 @@
+ 
+ #include <inttypes.h>
+ 
+-#if defined(__cplusplus) || defined(__bool_true_false_are_defined)
+-
+-// Use builtin bool type with C++.
++#include <stdbool.h>
+ 
++/* one size everywhere (mixing bool and enum sizes corrupts memory) */
+ typedef bool boolean;
+ 
+-#else
+-
+-typedef enum 
+-{
+-    false, 
+-    true
+-} boolean;
+-
+-#endif
+-
+ typedef uint8_t byte;
+ typedef uint8_t pixel_t;
+ typedef int16_t dpixel_t;

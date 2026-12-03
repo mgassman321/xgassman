@@ -404,6 +404,54 @@ footer .mid a { text-underline-offset: 2px; }
 .switch:hover::after, .switch:focus-visible::after { opacity: 1; }
 @media (max-width: 640px) { .switch { width: 44px; height: 44px; right: 12px; bottom: 12px; } .switch b { font-size: 25px; } }
 
+/* ---------- Red button on the computer ---------- */
+.label .redbtn {
+  position: absolute; left: calc(50% + 39px); top: -106px; width: 26px; height: 26px; z-index: 2;
+  border: 0; border-radius: 50%; padding: 0; background: transparent; cursor: pointer;
+  animation: redglow 2.4s ease-in-out infinite;
+}
+.label .redbtn:hover, .label .redbtn:focus-visible { box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 18px 6px rgba(255,70,50,.9); animation: none; }
+.label .redbtn:active { transform: translateY(1px); }
+@keyframes redglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,70,50,0); } 50% { box-shadow: 0 0 12px 4px rgba(255,70,50,.65); } }
+
+/* ---------- TV with Freedoom ---------- */
+.tvsec { margin: 56px auto 0; padding-bottom: 20px; text-align: center; }
+.tv { position: relative; width: min(860px, 100%); margin: 0 auto; aspect-ratio: 1184 / 1110; container-type: inline-size; }
+.tv-screen {
+  position: absolute; left: 14.27%; top: 14.32%; width: 70.69%; height: 55.5%;
+  background: #000; border-radius: 4% / 5%; overflow: hidden;
+}
+.tv-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.tv.on .tv-screen::after { /* faint scanlines and glass shading over the game */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(rgba(0,0,0,.16) 0 1px, transparent 1px 3px),
+              radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(0,0,0,.45) 100%);
+}
+.tv.on .tv-screen { animation: tvon .45s ease-out; }
+@keyframes tvon { 0% { clip-path: inset(49.5% 0 49.5% 0); filter: brightness(3); } 55% { clip-path: inset(0 0 0 0); filter: brightness(1.8); } 100% { filter: none; } }
+.tv-frame, .tv-off { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tv.on .tv-off, .tv.on .tv-start { display: none; }
+.tv-start {
+  position: absolute; left: 14.27%; top: 14.32%; width: 70.69%; height: 55.5%;
+  border: 0; border-radius: 4% / 5%; background: transparent; cursor: pointer;
+  color: rgba(125,255,138,.75); font: 4.2cqw/1.15 var(--mono); text-shadow: 0 0 8px rgba(47,255,136,.5);
+}
+.tv-start:hover span, .tv-start:focus-visible span { color: #7dff8a; }
+.tv-note { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; padding: 8%; color: #7dff8a; font: 4.4cqw/1.2 var(--mono); text-shadow: 0 0 8px rgba(47,255,136,.5); }
+.tv-note[hidden] { display: none; }
+.tv-led {
+  position: absolute; left: 22.04%; top: 83.5%; width: 8.78%; height: 5.77%;
+  display: grid; place-items: center; font: 4.6cqw/1 var(--mono); letter-spacing: .1em;
+  color: #ff2a1a; text-shadow: 0 0 6px rgba(255,42,26,.9); visibility: hidden; pointer-events: none;
+}
+.tv.on .tv-led { visibility: visible; }
+.tv-power { position: absolute; left: 8.28%; top: 84.95%; width: 6.5%; height: 2.9%; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 2px; }
+.tv-power:hover { box-shadow: 0 0 0 2px var(--pink); }
+.tv-help { margin: 18px auto 0; max-width: 760px; font: 20px/1.35 var(--mono); }
+.tv-help b { background: var(--ink); color: var(--white); padding: 0 5px; font-weight: normal; }
+.tv-credit { margin: 8px 0 0; font: 16px var(--mono); opacity: .75; }
+.tv-credit a { color: inherit; }
+
 /* ---------- Narrow screens: unstack the collage ---------- */
 @media (max-width: 1100px) {
   .hero { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -501,7 +549,7 @@ footer .mid a { text-underline-offset: 2px; }
       <span>.COM</span>
     </h1>
 
-    <div class="piece label" aria-hidden="true"><img class="computer" src="img/computer.png" alt="">C O L L A G E<small>v2.0.exe</small></div>
+    <div class="piece label"><img class="computer" src="img/computer.png" alt=""><button type="button" class="redbtn" id="redbtn" title="Play Freedoom on the TV" aria-label="Play Freedoom on the TV at the bottom of the page"></button><span aria-hidden="true">C O L L A G E<small>v2.0.exe</small></span></div>
 
     <div class="piece sticky">
       <div class="note" id="note" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Sticky note (you can edit it)"><p><span class="slash">//</span> Just some stuff.</p><p><span class="slash">//</span> Everything is a work in progress…</p></div>
@@ -614,6 +662,19 @@ footer .mid a { text-underline-offset: 2px; }
     <span>You are visitor number:</span>
     <span class="lcd" aria-live="polite"><span class="visits-n">000,000</span></span>
   </div>
+
+  <section class="tvsec" id="tv" aria-label="Freedoom, playable on a TV">
+    <div class="tv" id="tvbox">
+      <div class="tv-screen" id="tv-screen"><p class="tv-note" id="tv-note" hidden></p></div>
+      <img class="tv-frame" src="img/tv-frame.webp" alt="" width="1000" height="938" loading="lazy">
+      <img class="tv-off" src="img/tv-off.webp" alt="" width="1000" height="938" loading="lazy">
+      <button type="button" class="tv-start" id="tv-start"><span>PUSH THE RED BUTTON<br>or click here to play</span></button>
+      <span class="tv-led" aria-hidden="true">03</span>
+      <button type="button" class="tv-power" id="tv-power" aria-pressed="false" aria-label="TV power"></button>
+    </div>
+    <p class="tv-help">Click the screen, then: <b>W A S D</b> move · <b>&larr; &rarr;</b> turn · <b>mouse</b> aims · <b>click</b> or <b>Ctrl</b> fires · <b>Space</b> opens doors · <b>1&ndash;7</b> weapons · <b>Esc</b> menu</p>
+    <p class="tv-credit"><a href="https://freedoom.github.io/" target="_blank" rel="noopener">Freedoom</a> (BSD license) running on <a href="https://github.com/cloudflare/doom-wasm" target="_blank" rel="noopener">Chocolate Doom for the web</a> (GNU GPL) · <a href="doom/SOURCE.md">source &amp; changes</a></p>
+  </section>
 </div>
 
 <div class="strip" aria-hidden="true"></div>
@@ -774,6 +835,52 @@ footer .mid a { text-underline-offset: 2px; }
       return;
     }
     try { localStorage.setItem(KEY, note.innerHTML); } catch (e) {}
+  });
+})();
+</script>
+<script>
+/* TV: Freedoom loads only when someone turns it on */
+(() => {
+  const tv = document.getElementById('tvbox'), screen = document.getElementById('tv-screen');
+  const note = document.getElementById('tv-note'), power = document.getElementById('tv-power');
+  if (!tv) return;
+  const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+  let frame = null;
+
+  function on() {
+    if (tv.classList.contains('on')) { if (frame) focusGame(); return; }
+    tv.classList.add('on');
+    power.setAttribute('aria-pressed', 'true');
+    if (touchOnly) {
+      note.textContent = 'This one needs a keyboard and mouse. Try it on a computer!';
+      note.hidden = false;
+      return;
+    }
+    frame = document.createElement('iframe');
+    frame.src = 'doom/';
+    frame.title = 'Freedoom';
+    frame.allow = 'autoplay; fullscreen';
+    frame.addEventListener('load', focusGame);
+    screen.appendChild(frame);
+  }
+  function off() {
+    tv.classList.remove('on');
+    power.setAttribute('aria-pressed', 'false');
+    note.hidden = true;
+    if (frame) { frame.remove(); frame = null; }
+  }
+  function focusGame() {
+    if (!frame) return;
+    frame.focus();
+    try { frame.contentWindow.postMessage('focus', location.origin); } catch (e) {}
+  }
+
+  document.getElementById('tv-start').addEventListener('click', on);
+  power.addEventListener('click', () => tv.classList.contains('on') ? off() : on());
+  document.getElementById('redbtn')?.addEventListener('click', () => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('tv').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    on();
   });
 })();
 </script>
