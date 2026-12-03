@@ -21,6 +21,21 @@
 <script>
   /* Freedoom (BSD license) on a WebAssembly build of Chocolate Doom (GNU GPL).
      Source and changes: see SOURCE.md in this folder. */
+  // Sound on/off: every sound goes through one volume knob we control.
+  const gains = [];
+  let muted = false;
+  try { muted = localStorage.getItem('xg-doom-mute') === 'on'; } catch (e) {}
+  const realConnect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (dest, ...rest) {
+    if (dest instanceof AudioDestinationNode) {
+      let g = gains.find((x) => x.context === dest.context);
+      if (!g) { g = dest.context.createGain(); g.gain.value = muted ? 0 : 1; realConnect.call(g, dest); gains.push(g); }
+      return realConnect.call(this, g, ...rest);
+    }
+    return realConnect.call(this, dest, ...rest);
+  };
+  const setMuted = (on) => { muted = on; gains.forEach((g) => { g.gain.value = on ? 0 : 1; }); };
+
   const msg = document.getElementById('msg'), txt = document.getElementById('txt'), fill = document.getElementById('fill');
   const canvas = document.getElementById('canvas');
 
@@ -64,7 +79,12 @@
   const GAME_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown', 'Home', 'End', 'Tab']);
   window.addEventListener('keydown', (e) => { if (GAME_KEYS.has(e.key)) e.preventDefault(); }, { capture: true });
   canvas.addEventListener('mousedown', () => canvas.focus());
-  window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'focus') canvas.focus(); });
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return;
+    if (e.data === 'focus') canvas.focus();
+    if (e.data === 'mute') setMuted(true);
+    if (e.data === 'unmute') setMuted(false);
+  });
 </script>
 <script src="doom.js"></script>
 </body>

@@ -389,10 +389,16 @@ footer {
   display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: end;
   padding: 22px 22px 34px; max-width: 1240px; margin: 0 auto; font-size: 19px;
 }
-footer .barcode {
-  width: 150px; height: 46px; justify-self: end;
-  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 7px, transparent 7px 9px, var(--ink) 9px 10px, transparent 10px 13px);
-}
+footer .trails { justify-self: end; display: flex; gap: 6px; }
+footer .trails button { padding: 0; border: 0; background: none; cursor: pointer; transition: transform .15s; }
+footer .trails button img { display: block; width: 36px; height: 36px; image-rendering: pixelated; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.25)); }
+footer .trails button:hover:not(:disabled) { transform: translateY(-3px); }
+footer .trails button[aria-pressed="true"] { transform: translateY(-6px) rotate(-6deg); }
+footer .trails button[aria-pressed="true"] img { filter: drop-shadow(0 0 5px #fff) drop-shadow(3px 5px 0 rgba(0,0,0,.3)); }
+footer .trails.off button { cursor: default; opacity: .55; }
+.trail-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 45; }
+.tv-sound { margin: 14px 0 0; min-width: 0; }
+.tv-sound[aria-pressed="true"] { border-color: #404040 #fff #fff #404040; box-shadow: none; }
 .cheese { font-size: 13px; text-decoration: none; display: inline-block; transition: transform .2s; }
 .cheese:hover, .cheese:focus-visible { transform: rotate(-15deg) scale(1.3); }
 footer .mid { text-align: center; font-family: var(--ui); font-size: 12px; }
@@ -576,7 +582,7 @@ footer .mid a { text-underline-offset: 2px; }
   .files { grid-template-columns: 1fr; }
   .files li { transform: none !important; }
   footer { grid-template-columns: 1fr; text-align: center; }
-  footer .barcode { justify-self: center; }
+  footer .trails { justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -768,6 +774,7 @@ footer .mid a { text-underline-offset: 2px; }
       <span class="tv-led" aria-hidden="true">03</span>
       <button type="button" class="tv-power" id="tv-power" aria-pressed="false" aria-label="TV power"></button>
     </div>
+    <button type="button" class="btn tv-sound" id="tv-sound" aria-pressed="false">&#x1F50A; Sound on</button>
     <p class="tv-help">Click the screen, then: <b>W A S D</b> move · <b>&larr; &rarr;</b> turn · <b>mouse</b> aims · <b>click</b> or <b>Ctrl</b> fires · <b>Space</b> opens doors · <b>1&ndash;7</b> weapons · <b>Esc</b> menu</p>
     <p class="tv-credit"><a href="https://freedoom.github.io/" target="_blank" rel="noopener">Freedoom</a> (BSD license) running on <a href="https://github.com/cloudflare/doom-wasm" target="_blank" rel="noopener">Chocolate Doom for the web</a> (GNU GPL) · <a href="doom/SOURCE.md">source &amp; changes</a></p>
   </section>
@@ -777,7 +784,7 @@ footer .mid a { text-underline-offset: 2px; }
 <footer>
   <div>image_source: xgassman<br><a href="/">classic_view</a> <a class="cheese" href="https://www.youtube.com/watch?v=EIyixC9NsLI" target="_blank" rel="noopener" title="cheese" aria-label="Cheese (opens a YouTube video in a new tab)">&#x1F9C0;</a></div>
   <div class="mid"><span class="wip">Work in<big>Progress</big>handle with care</span><br><br>This site uses Google Analytics to count visits. <a href="/privacy">Privacy</a></div>
-  <div class="barcode" aria-hidden="true"></div>
+  <div class="trails" id="trails" role="group" aria-label="Mouse trails"><button type="button" data-trail="cyan" aria-pressed="false" title="Sparkles" aria-label="Mouse trail: Sparkles"><img src="img/floppy-cyan.png" alt="" width="36" height="36"></button><button type="button" data-trail="green" aria-pressed="false" title="Snake of game icons" aria-label="Mouse trail: Snake of game icons"><img src="img/floppy-green.png" alt="" width="36" height="36"></button><button type="button" data-trail="pink" aria-pressed="false" title="Text trail" aria-label="Mouse trail: Text trail"><img src="img/floppy-pink.png" alt="" width="36" height="36"></button><button type="button" data-trail="yellow" aria-pressed="false" title="Fairy dust" aria-label="Mouse trail: Fairy dust"><img src="img/floppy-yellow.png" alt="" width="36" height="36"></button><button type="button" data-trail="black" aria-pressed="false" title="Floppy chases your cursor" aria-label="Mouse trail: Floppy chases your cursor"><img src="img/floppy-black.png" alt="" width="36" height="36"></button></div>
 </footer>
 
 <nav class="taskbar" id="taskbar" aria-label="Taskbar">
@@ -804,6 +811,7 @@ footer .mid a { text-underline-offset: 2px; }
           <button type="button" role="menuitem" aria-haspopup="true" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" fill="#c3c3c3" stroke="#000"/><rect x="5" y="6" width="14" height="9" fill="#0a7a7a"/><rect x="8" y="18" width="8" height="2" fill="#808080" stroke="#000"/></svg><span><u>S</u>ettings</span><i aria-hidden="true">&#9656;</i></button>
           <ul class="fly" role="menu" aria-label="Settings">
             <li><a role="menuitem" href="/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="#191a18"/><text x="12" y="16.5" font-family="Arial" font-weight="700" font-size="12" fill="#eee" text-anchor="middle">x.</text></svg>Switch to classic view</a></li>
+            <li><button type="button" role="menuitem" id="trails-off"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l12 9-5 1 3 6-2 1-3-6-4 3z" fill="#fff" stroke="#000"/><path d="M14 4l6 0M16 8l5 0" stroke="#ff3fbf" stroke-width="2"/></svg>Turn off mouse trails</button></li>
           </ul>
         </li>
         <li class="sep" role="separator"></li>
@@ -931,6 +939,7 @@ footer .mid a { text-underline-offset: 2px; }
   })();
 </script>
 <script src="chat.js" defer></script>
+<script src="trails.js" defer></script>
 <script>
   document.querySelectorAll('[data-shake]').forEach(b => b.addEventListener('click', () => {
     const d = document.getElementById('dialog');
@@ -1011,6 +1020,23 @@ footer .mid a { text-underline-offset: 2px; }
     frame.focus();
     try { frame.contentWindow.postMessage('focus', location.origin); } catch (e) {}
   }
+
+  // sound on/off for the game (remembered in this browser)
+  const soundBtn = document.getElementById('tv-sound');
+  let muted = false;
+  try { muted = localStorage.getItem('xg-doom-mute') === 'on'; } catch (e) {}
+  function showSound() {
+    soundBtn.setAttribute('aria-pressed', String(muted));
+    soundBtn.innerHTML = muted ? '&#x1F507; Sound off' : '&#x1F50A; Sound on';
+  }
+  soundBtn.addEventListener('click', () => {
+    muted = !muted;
+    try { localStorage.setItem('xg-doom-mute', muted ? 'on' : 'off'); } catch (e) {}
+    showSound();
+    try { frame && frame.contentWindow.postMessage(muted ? 'mute' : 'unmute', location.origin); } catch (e) {}
+    focusGame();
+  });
+  showSound();
 
   document.getElementById('tv-start').addEventListener('click', on);
   power.addEventListener('click', () => tv.classList.contains('on') ? off() : on());
