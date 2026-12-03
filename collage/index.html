@@ -192,7 +192,7 @@ a { color: inherit; }
 .label small { display: block; font-size: 22px; letter-spacing: 2px; }
 .label .minitv { position: absolute; left: 50%; bottom: calc(100% - 3px); width: 180px; transform: translateX(-50%); filter: drop-shadow(5px 4px 0 rgba(0,0,0,.25)); }
 .label .minitv img { display: block; width: 100%; height: auto; pointer-events: none; }
-.label .snood { position: absolute; left: calc(50% + 94px); bottom: calc(100% - 2px); width: 64px; z-index: 2; transform: rotate(8deg); transition: transform .2s; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.25)); }
+.label .snood { position: absolute; left: calc(50% + 93px); bottom: calc(100% - 2px); width: 50px; z-index: 2; transform: rotate(8deg); transition: transform .2s; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.25)); }
 .label .snood img { display: block; width: 100%; height: auto; }
 .label .snood:hover, .label .snood:focus-visible { transform: rotate(-6deg) translateY(-4px) scale(1.08); }
 
@@ -363,8 +363,8 @@ a { color: inherit; }
 }
 .counter[hidden] { display: none; }
 .counter { position: relative; }
-.counter .golf { position: absolute; right: 22px; bottom: calc(100% - 7px); font-size: 34px; line-height: 1; text-decoration: none; transform-origin: 50% 100%; transition: transform .2s; }
-.counter .golf:hover, .counter .golf:focus-visible { transform: rotate(-12deg) scale(1.15); }
+.counter .golf { position: absolute; right: 22px; bottom: calc(100% - 7px); font-size: 34px; line-height: 1; text-decoration: none; border-radius: 50%; }
+.counter .golf:hover, .counter .golf:focus-visible { outline: none; background: radial-gradient(circle, rgba(217,255,58,.75) 0 45%, rgba(217,255,58,0) 70%); filter: drop-shadow(0 0 6px #d9ff3a) brightness(1.15); }
 .counter .lcd {
   background: #000; padding: 4px 12px 2px; letter-spacing: 4px; font-size: 34px;
   border: 3px solid; border-color: #9a9a9a #f0f0f0 #f0f0f0 #9a9a9a;
