@@ -197,7 +197,12 @@ a { color: inherit; }
 .label .minitv img { display: block; width: 100%; height: auto; pointer-events: none; }
 .label .snood { position: absolute; left: calc(50% + 93px); bottom: calc(100% - 2px); width: 50px; z-index: 2; transform: rotate(8deg); filter: drop-shadow(4px 4px 0 rgba(0,0,0,.25)); }
 .label .snood img { display: block; width: 100%; height: auto; }
-.label .snood .wow { position: absolute; inset: 0; opacity: 0; }
+.label .snood .pupil {
+  position: absolute; top: 36.9%; width: 9.4%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #111 0 36%, #0b7a14 40% 100%);
+  transform: translate(calc(-50% + var(--px, 1.2px)), calc(-50% + var(--py, 1.2px)));
+}
+.label .snood .wow { position: absolute; inset: 0; opacity: 0; z-index: 1; }
 .label .snood:hover .wow, .label .snood:focus-visible .wow, .label .snood:active .wow { opacity: 1; }
 
 .sticky {
@@ -639,7 +644,7 @@ footer .mid a { text-underline-offset: 2px; }
       <span>.COM</span>
     </h1>
 
-    <div class="piece label"><span class="minitv"><img src="img/tv-mini.webp" alt="" width="180" height="169"><button type="button" class="minipower" id="minipower" title="Turn on the TV (Freedoom)" aria-label="Turn on the TV and play Freedoom at the bottom of the page"></button></span><a class="snood" href="https://classicreload.com/play/snood-full-game-online.html" target="_blank" rel="noopener" title="Snood!" aria-label="Play Snood (opens in a new tab)"><img src="img/snood.png" alt="" width="160" height="160"><img class="wow" src="img/snood-wow.png" alt="" width="160" height="160"></a><span aria-hidden="true">F R E E D O O M<small>v2.0.exe</small></span></div>
+    <div class="piece label"><span class="minitv"><img src="img/tv-mini.webp" alt="" width="180" height="169"><button type="button" class="minipower" id="minipower" title="Turn on the TV (Freedoom)" aria-label="Turn on the TV and play Freedoom at the bottom of the page"></button></span><a class="snood" href="https://classicreload.com/play/snood-full-game-online.html" target="_blank" rel="noopener" title="Snood!" aria-label="Play Snood (opens in a new tab)"><img src="img/snood-noeyes.png" alt="" width="160" height="160"><span class="pupil" style="left:30.9%"></span><span class="pupil" style="left:70.9%"></span><img class="wow" src="img/snood-wow.png" alt="" width="160" height="160"></a><span aria-hidden="true">F R E E D O O M<small>v2.0.exe</small></span></div>
 
     <div class="piece sticky">
       <div class="note" id="note" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Sticky note (you can edit it)"><p><span class="slash">//</span> Just some stuff.</p><p><span class="slash">//</span> Everything is a work in progress…</p></div>
@@ -1072,6 +1077,34 @@ footer .mid a { text-underline-offset: 2px; }
     b.setAttribute('aria-pressed', String(sad));
     mouth.setAttribute('d', sad ? 'M12 29c4-5 12-5 16 0' : 'M12 24c4 5 12 5 16 0');
   });
+})();
+</script>
+<script>
+/* Snood's eyes follow the pointer */
+(() => {
+  const sn = document.querySelector('.label .snood');
+  if (!sn) return;
+  const pupils = [...sn.querySelectorAll('.pupil')];
+  const TILT = 8 * Math.PI / 180;          // snood is rotated 8deg
+  let x = null, y = null, queued = false;
+  function look() {
+    queued = false;
+    const r = sn.getBoundingClientRect();
+    if (!r.width) return;
+    const max = r.width * 8 / 160;          // room for the pupil inside the eye
+    pupils.forEach((p) => {
+      const ex = r.left + r.width * parseFloat(p.style.left) / 100, ey = r.top + r.height * 0.369;
+      let dx = x - ex, dy = y - ey;
+      const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 120) * max / d;
+      dx *= k; dy *= k;
+      const rx = dx * Math.cos(TILT) + dy * Math.sin(TILT), ry = -dx * Math.sin(TILT) + dy * Math.cos(TILT);
+      p.style.setProperty('--px', rx.toFixed(2) + 'px');
+      p.style.setProperty('--py', ry.toFixed(2) + 'px');
+    });
+  }
+  const move = (e) => { x = e.clientX; y = e.clientY; if (!queued) { queued = true; requestAnimationFrame(look); } };
+  document.addEventListener('pointermove', move, { passive: true });
+  window.addEventListener('scroll', () => { if (x !== null && !queued) { queued = true; requestAnimationFrame(look); } }, { passive: true });
 })();
 </script>
 </body>
